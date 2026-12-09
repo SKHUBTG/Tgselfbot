@@ -1,0 +1,33 @@
+name: MY PANEL checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Compile Python
+        run: python -m compileall -q app
+      - name: Check module registry
+        run: |
+          python - <<'PY'
+          from app.plugins import get_plugins
+          items = get_plugins(ai_enabled=False)
+          assert any(item["id"] == "ai" and not item["enabled"] for item in items)
+          assert any(item["id"] == "referrals" and item["enabled"] for item in items)
+          print("Module registry OK")
+          PY
+      - name: Check Mini App JavaScript
+        run: node --check app/static/app.js
