@@ -1,14 +1,42 @@
 # MY PANEL
 
-Telegram Mini App and bot: secure Telegram login, AI chat, referral tracking, opt-in broadcasts, admin stats, and payment webhook foundation.
+Telegram bot and Mini App with AI chat, referral links, opt-in broadcasts, admin statistics, and a module status page.
+
+## Features
+- Telegram commands: /start, /id, /help.
+- Server-side Telegram Mini App initData signature and age validation.
+- AI chat through an OpenAI-compatible API (OpenRouter defaults).
+- Personal referral links and referral tracking.
+- Admin dashboard and broadcasts restricted to ADMIN_ID.
+- Broadcast consent is OFF by default. A user must enable it in Profile. Legacy default-on consent records are reset once during migration.
+- Module status page.
+- FunPay is intentionally deferred; no session cookies or payment credentials are stored.
 
 ## Deploy on Render
-Create a Web Service from this repo. Build: `pip install -r requirements.txt`. Start: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`.
+1. Create a Web Service from this repository: https://github.com/SKHUBTG/Tgselfbot
+2. Use the included render.yaml (build: pip install -r requirements.txt; start: uvicorn app.main:app --host 0.0.0.0 --port $PORT).
+3. Add these environment variables in Render:
+   - BOT_TOKEN — token from @BotFather.
+   - ADMIN_ID — your numeric Telegram ID (send /id to the bot).
+   - PUBLIC_URL — the HTTPS URL Render assigns to the service.
+   - AI_API_KEY — key from your AI provider.
+   - AI_API_BASE and AI_MODEL — adjust if using a provider other than the defaults.
+4. Deploy and open https://YOUR-SERVICE/health to check the service.
+5. Send /start to your Telegram bot. It will show the Mini App button after PUBLIC_URL is configured.
 
-Set Render environment variables: BOT_TOKEN, ADMIN_ID, APP_SECRET, PUBLIC_URL, AI_API_BASE, AI_API_KEY, AI_MODEL. For OpenRouter use `https://openrouter.ai/api/v1`; its free model router is `openrouter/free`, subject to changing model availability and quotas. Never commit secrets.
-
-## Payments
-A FanPay webhook endpoint scaffold is present. Do not activate fulfilment until the exact FanPay provider, official API documentation, webhook signature format and event schema are confirmed. Payment access must be granted only after a verified server-side paid event. Set FANPAY_API_BASE, FANPAY_API_KEY and FANPAY_WEBHOOK_SECRET only after provider docs are confirmed.
+Never put bot tokens, API keys, passwords, or FunPay session cookies in GitHub or in this chat. Add secrets only in Render environment settings. Revoke any token that has been exposed and generate a new one.
 
 ## Storage
-For durable SQLite on Render, attach a persistent disk and set DB_PATH, e.g. `/var/data/my-panel.sqlite3`. Free instances may sleep.
+SQLite uses the service filesystem by default. On an ephemeral host filesystem, data can be lost when the service is recreated. For durable storage, attach a persistent disk and set DB_PATH to a path on that disk. Free hosting may sleep and has usage limits; it is not guaranteed to deliver messages around the clock.
+
+## FunPay
+Integration is deferred until a safe and verifiable provider flow is selected. Never share golden_key in chat or commit it to the repository. Fulfil orders only after trusted server-side payment confirmation.
+
+## Local run
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload
+```
