@@ -11,11 +11,13 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from dotenv import load_dotenv
 from app.plugins import get_plugins
 
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 log = logging.getLogger("my-panel")
 ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT.parent / ".env")
 DB = Path(os.getenv("DB_PATH", str(ROOT.parent / "data.sqlite3")))
 TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN = int(os.getenv("ADMIN_ID", "0") or 0)
